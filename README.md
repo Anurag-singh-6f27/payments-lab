@@ -35,44 +35,46 @@
 
 ## 🎯 What Is This?
 
-**Payment Engine** is an open-source backend that simulates the infrastructure behind payment requests.
+**Payment Engine** is an open-source backend that simulates the infrastructure behind payment processing.
 
-The goal is **not** to build CRUD endpoints that insert and fetch payment rows. The goal is to understand and implement the engineering principles that make payment systems *reliable*, and to prove they work by testing the system under failure.
+Its purpose is not to provide basic endpoints that create and retrieve payment records. It is to study and implement the engineering principles that make payment systems dependable, and to verify those principles by testing the system under failure conditions.
 
-We start with a small, understandable backend and add infrastructure only when the system's limits give us a clear reason to.
+The project begins with a small, easily understood backend. Additional infrastructure is introduced only when the limitations of the current design justify it.
 
-> **Our principle:** build a working system first, identify its limitations, and introduce complexity only when we have a clear reason for it.
+> **Guiding principle:** Build a working system first, identify its limitations, and introduce complexity only when there is a clear reason to do so.
 
 ---
 
 ## 😰 The Problem We're Exploring
 
-Imagine a user taps **Pay**.
+Consider a user who taps **Pay** in an application.
 
 ```
-  Client                                   Server
-    │  ── POST /payments (₹500) ─────────▶   │  saves payment ✔
-    │                                        │
-    │  ◀──────────── response lost ───✖      │
-    │                                        │
-    │  "Did it work? Let me retry..."        │
-    │  ── POST /payments (₹500) ─────────▶   │  saves payment AGAIN ✖✖
+  Client                                        Server
+    |                                              |
+    |  --- POST /payments (₹500) -------------->   |  Payment saved
+    |                                              |
+    |  <----- response lost (timeout) ---- X ---   |
+    |                                              |
+    |  "Unsure if it worked. Retrying..."          |
+    |                                              |
+    |  --- POST /payments (₹500) -------------->   |  Payment saved AGAIN (duplicate)
 ```
 
-The network timed out, the client can't know what happened, so it retries. A backend that blindly processes every request now has **two payments for one intention**.
+The request reaches the server and the payment is saved, but the response is lost because of a network timeout. The client cannot tell whether the payment succeeded, so it sends the request again. A backend that processes every request without checking will now hold **two payments for a single intention**.
 
-That's a reliability problem, and it's only the first of many. A real payment backend also has to answer:
+This is a reliability problem, and it is only the first of many. A dependable payment backend must also be able to answer the following questions:
 
 | Question | Area |
 |---|---|
-| What if the same request arrives twice? | **Idempotency** |
-| What if the server crashes after saving but before responding? | **Failure recovery** |
-| What if many requests hit the same data at once? | **Concurrency control** |
+| What happens if the same request arrives more than once? | **Idempotency** |
+| What if the server crashes after saving a payment but before responding? | **Failure recovery** |
+| How do we handle many simultaneous requests that touch the same data? | **Concurrency control** |
 | How do we keep database changes correct and consistent? | **Transactions and constraints** |
-| How do we process thousands of events without blocking the API? | **Asynchronous processing** |
-| What if the database or a downstream service goes down? | **Resilience** |
-| How do we trace one payment across components? | **Observability** |
-| How do we know it behaves correctly when things break? | **Failure testing** |
+| How do we process large volumes of events without blocking the API? | **Asynchronous processing** |
+| What if the database or a downstream service becomes unavailable? | **Resilience** |
+| How can a single payment be traced across components? | **Observability** |
+| How do we confirm the system behaves correctly when components fail? | **Failure testing** |
 
 ---
 
