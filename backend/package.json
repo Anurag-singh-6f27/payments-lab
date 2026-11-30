@@ -1,0 +1,11 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "main": "authentication/auth.js",
+  "scripts": {
+    "start": "node authentication/auth.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
